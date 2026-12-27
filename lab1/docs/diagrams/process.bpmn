@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_ConferenceRegistration"
+                  targetNamespace="http://example.com/bpmn/conference-registration">
+
+  <bpmn:process id="Process_ConferenceRegistration" name="Регистрация на конференцию" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Registration" name="Получена заявка">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="Task_OpenForm" name="Открыть регистрационную форму">
+      <bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_FillForm" name="Заполнить и отправить форму">
+      <bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_ValidateData" name="Проверить корректность данных">
+      <bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_DataValid" name="Данные корректны?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5_Yes</bpmn:outgoing><bpmn:outgoing>Flow_5_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_CorrectForm" name="Уведомить об ошибках и исправить форму">
+      <bpmn:incoming>Flow_5_No</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_CheckCapacity" name="Проверить наличие свободных мест">
+      <bpmn:incoming>Flow_5_Yes</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="Gateway_PlacesAvailable" name="Есть свободные места?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8_Yes</bpmn:outgoing><bpmn:outgoing>Flow_8_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_RejectNoPlaces" name="Сообщить об отсутствии мест">
+      <bpmn:incoming>Flow_8_No</bpmn:incoming><bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Rejected" name="Регистрация невозможна">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:task id="Task_OrganizerReview" name="Рассмотреть заявку организатором">
+      <bpmn:incoming>Flow_8_Yes</bpmn:incoming><bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Заявка одобрена?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_11_Yes</bpmn:outgoing><bpmn:outgoing>Flow_11_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_NotifyRejected" name="Уведомить об отклонении заявки">
+      <bpmn:incoming>Flow_11_No</bpmn:incoming><bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Declined" name="Заявка отклонена">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:parallelGateway id="Gateway_ParallelSplit" name="Выполнить параллельно" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_11_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_13A</bpmn:outgoing><bpmn:outgoing>Flow_13B</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:task id="Task_SaveRecord" name="Сохранить участника в базе данных">
+      <bpmn:incoming>Flow_13A</bpmn:incoming><bpmn:outgoing>Flow_14A</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_SendConfirmation" name="Отправить подтверждение по электронной почте">
+      <bpmn:incoming>Flow_13B</bpmn:incoming><bpmn:outgoing>Flow_14B</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:parallelGateway id="Gateway_ParallelJoin" name="Обе операции завершены" gatewayDirection="Converging">
+      <bpmn:incoming>Flow_14A</bpmn:incoming><bpmn:incoming>Flow_14B</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:task id="Task_Payment" name="Оплатить регистрационный взнос (если требуется)">
+      <bpmn:incoming>Flow_15</bpmn:incoming><bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_Payment" name="Оплата успешна или не требуется?" gatewayDirection="Diverging">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17_Yes</bpmn:outgoing><bpmn:outgoing>Flow_17_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_RetryPayment" name="Предложить повторить оплату">
+      <bpmn:incoming>Flow_17_No</bpmn:incoming><bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_IssueTicket" name="Сформировать и отправить электронный билет">
+      <bpmn:incoming>Flow_17_Yes</bpmn:incoming><bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_Completed" name="Регистрация завершена">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Registration" targetRef="Task_OpenForm"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_OpenForm" targetRef="Task_FillForm"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_FillForm" targetRef="Task_ValidateData"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_ValidateData" targetRef="Gateway_DataValid"/>
+    <bpmn:sequenceFlow id="Flow_5_Yes" name="Да" sourceRef="Gateway_DataValid" targetRef="Task_CheckCapacity"/>
+    <bpmn:sequenceFlow id="Flow_5_No" name="Нет" sourceRef="Gateway_DataValid" targetRef="Task_CorrectForm"/>
+    <bpmn:sequenceFlow id="Flow_6" name="Повторная отправка формы" sourceRef="Task_CorrectForm" targetRef="Task_FillForm"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_CheckCapacity" targetRef="Gateway_PlacesAvailable"/>
+    <bpmn:sequenceFlow id="Flow_8_Yes" name="Да" sourceRef="Gateway_PlacesAvailable" targetRef="Task_OrganizerReview"/>
+    <bpmn:sequenceFlow id="Flow_8_No" name="Нет" sourceRef="Gateway_PlacesAvailable" targetRef="Task_RejectNoPlaces"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RejectNoPlaces" targetRef="EndEvent_Rejected"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_OrganizerReview" targetRef="Gateway_Approved"/>
+    <bpmn:sequenceFlow id="Flow_11_Yes" name="Да" sourceRef="Gateway_Approved" targetRef="Gateway_ParallelSplit"/>
+    <bpmn:sequenceFlow id="Flow_11_No" name="Нет" sourceRef="Gateway_Approved" targetRef="Task_NotifyRejected"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_NotifyRejected" targetRef="EndEvent_Declined"/>
+    <bpmn:sequenceFlow id="Flow_13A" sourceRef="Gateway_ParallelSplit" targetRef="Task_SaveRecord"/>
+    <bpmn:sequenceFlow id="Flow_13B" sourceRef="Gateway_ParallelSplit" targetRef="Task_SendConfirmation"/>
+    <bpmn:sequenceFlow id="Flow_14A" sourceRef="Task_SaveRecord" targetRef="Gateway_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Flow_14B" sourceRef="Task_SendConfirmation" targetRef="Gateway_ParallelJoin"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Gateway_ParallelJoin" targetRef="Task_Payment"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_Payment" targetRef="Gateway_Payment"/>
+    <bpmn:sequenceFlow id="Flow_17_Yes" name="Да / не требуется" sourceRef="Gateway_Payment" targetRef="Task_IssueTicket"/>
+    <bpmn:sequenceFlow id="Flow_17_No" name="Нет" sourceRef="Gateway_Payment" targetRef="Task_RetryPayment"/>
+    <bpmn:sequenceFlow id="Flow_18" name="Повторная попытка" sourceRef="Task_RetryPayment" targetRef="Task_Payment"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_IssueTicket" targetRef="EndEvent_Completed"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Conference">
+    <bpmndi:BPMNPlane id="BPMNPlane_Conference" bpmnElement="Process_ConferenceRegistration">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_Registration"><dc:Bounds x="80" y="220" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_OpenForm" bpmnElement="Task_OpenForm"><dc:Bounds x="150" y="205" width="130" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_FillForm" bpmnElement="Task_FillForm"><dc:Bounds x="320" y="205" width="140" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate" bpmnElement="Task_ValidateData"><dc:Bounds x="500" y="205" width="140" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataGateway" bpmnElement="Gateway_DataValid" isMarkerVisible="true"><dc:Bounds x="690" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Correct" bpmnElement="Task_CorrectForm"><dc:Bounds x="650" y="340" width="160" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Capacity" bpmnElement="Task_CheckCapacity"><dc:Bounds x="790" y="205" width="150" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PlacesGateway" bpmnElement="Gateway_PlacesAvailable" isMarkerVisible="true"><dc:Bounds x="990" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_NoPlaces" bpmnElement="Task_RejectNoPlaces"><dc:Bounds x="950" y="340" width="160" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndNoPlaces" bpmnElement="EndEvent_Rejected"><dc:Bounds x="1160" y="355" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Review" bpmnElement="Task_OrganizerReview"><dc:Bounds x="1090" y="205" width="160" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Approved" bpmnElement="Gateway_Approved" isMarkerVisible="true"><dc:Bounds x="1300" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Decline" bpmnElement="Task_NotifyRejected"><dc:Bounds x="1270" y="340" width="160" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndDeclined" bpmnElement="EndEvent_Declined"><dc:Bounds x="1480" y="355" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ParallelSplit" bpmnElement="Gateway_ParallelSplit" isMarkerVisible="true"><dc:Bounds x="1410" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Save" bpmnElement="Task_SaveRecord"><dc:Bounds x="1510" y="120" width="170" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Email" bpmnElement="Task_SendConfirmation"><dc:Bounds x="1510" y="300" width="170" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ParallelJoin" bpmnElement="Gateway_ParallelJoin" isMarkerVisible="true"><dc:Bounds x="1740" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Payment" bpmnElement="Task_Payment"><dc:Bounds x="1830" y="205" width="170" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PaymentGateway" bpmnElement="Gateway_Payment" isMarkerVisible="true"><dc:Bounds x="2040" y="213" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Retry" bpmnElement="Task_RetryPayment"><dc:Bounds x="2010" y="340" width="170" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Ticket" bpmnElement="Task_IssueTicket"><dc:Bounds x="2140" y="205" width="170" height="66"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_Completed"><dc:Bounds x="2360" y="220" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1"><di:waypoint x="116" y="238"/><di:waypoint x="150" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2"><di:waypoint x="280" y="238"/><di:waypoint x="320" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="Flow_3"><di:waypoint x="460" y="238"/><di:waypoint x="500" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="Flow_4"><di:waypoint x="640" y="238"/><di:waypoint x="690" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5Y" bpmnElement="Flow_5_Yes"><di:waypoint x="740" y="238"/><di:waypoint x="790" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5N" bpmnElement="Flow_5_No"><di:waypoint x="715" y="263"/><di:waypoint x="715" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_6" bpmnElement="Flow_6"><di:waypoint x="650" y="373"/><di:waypoint x="390" y="373"/><di:waypoint x="390" y="271"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_7" bpmnElement="Flow_7"><di:waypoint x="940" y="238"/><di:waypoint x="990" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_8Y" bpmnElement="Flow_8_Yes"><di:waypoint x="1040" y="238"/><di:waypoint x="1090" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_8N" bpmnElement="Flow_8_No"><di:waypoint x="1015" y="263"/><di:waypoint x="1015" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_9" bpmnElement="Flow_9"><di:waypoint x="1110" y="373"/><di:waypoint x="1160" y="373"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_10" bpmnElement="Flow_10"><di:waypoint x="1250" y="238"/><di:waypoint x="1300" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_11Y" bpmnElement="Flow_11_Yes"><di:waypoint x="1350" y="238"/><di:waypoint x="1410" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_11N" bpmnElement="Flow_11_No"><di:waypoint x="1325" y="263"/><di:waypoint x="1325" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_12" bpmnElement="Flow_12"><di:waypoint x="1430" y="373"/><di:waypoint x="1480" y="373"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_13A" bpmnElement="Flow_13A"><di:waypoint x="1435" y="213"/><di:waypoint x="1435" y="153"/><di:waypoint x="1510" y="153"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_13B" bpmnElement="Flow_13B"><di:waypoint x="1435" y="263"/><di:waypoint x="1435" y="333"/><di:waypoint x="1510" y="333"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_14A" bpmnElement="Flow_14A"><di:waypoint x="1680" y="153"/><di:waypoint x="1765" y="153"/><di:waypoint x="1765" y="213"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_14B" bpmnElement="Flow_14B"><di:waypoint x="1680" y="333"/><di:waypoint x="1765" y="333"/><di:waypoint x="1765" y="263"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_15" bpmnElement="Flow_15"><di:waypoint x="1790" y="238"/><di:waypoint x="1830" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_16" bpmnElement="Flow_16"><di:waypoint x="2000" y="238"/><di:waypoint x="2040" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_17Y" bpmnElement="Flow_17_Yes"><di:waypoint x="2090" y="238"/><di:waypoint x="2140" y="238"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_17N" bpmnElement="Flow_17_No"><di:waypoint x="2065" y="263"/><di:waypoint x="2065" y="340"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_18" bpmnElement="Flow_18"><di:waypoint x="2010" y="373"/><di:waypoint x="1915" y="373"/><di:waypoint x="1915" y="271"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_19" bpmnElement="Flow_19"><di:waypoint x="2310" y="238"/><di:waypoint x="2360" y="238"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
