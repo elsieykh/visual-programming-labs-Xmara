@@ -143,7 +143,6 @@
       <bpmndi:BPMNShape id="Shape_PaymentGateway" bpmnElement="Gateway_Payment" isMarkerVisible="true"><dc:Bounds x="2040" y="213" width="50" height="50"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Retry" bpmnElement="Task_RetryPayment"><dc:Bounds x="2010" y="340" width="170" height="66"/></bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Shape_Ticket" bpmnElement="Task_IssueTicket"><dc:Bounds x="2140" y="205" width="170" height="66"/></bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_Completed"><dc:Bounds x="2360" y="220" width="36" height="36"/></bpmndi:BPMNShape>
 
       <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1"><di:waypoint x="116" y="238"/><di:waypoint x="150" y="238"/></bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2"><di:waypoint x="280" y="238"/><di:waypoint x="320" y="238"/></bpmndi:BPMNEdge>
